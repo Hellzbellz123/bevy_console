@@ -87,6 +87,7 @@ pub fn make_filtered_layer(
     setup_layer(app, Some(env_filter))
 }
 
+//TODO: custom layer that collapses repeated messages into condensed count  WARN aspenlib::dev_tools::egui_tools: no egui context x1241244
 /// Performs common layer setup
 fn setup_layer(
     app: &mut App,

@@ -3,7 +3,7 @@
 
 use bevy::prelude::*;
 pub use bevy_console_derive::ConsoleCommand;
-use bevy_egui::{EguiPrimaryContextPass, EguiPlugin, EguiPreUpdateSet};
+use bevy_egui::{EguiPlugin, EguiPreUpdateSet, EguiPrimaryContextPass};
 use console::{block_keyboard_input, block_mouse_input, ConsoleCache};
 use trie_rs::TrieBuilder;
 
@@ -68,6 +68,8 @@ fn init(config: Res<ConsoleConfiguration>, mut cache: ResMut<ConsoleCache>) {
 
 impl Plugin for ConsolePlugin {
     fn build(&self, app: &mut App) {
+        assert!(app.is_plugin_added::<EguiPlugin>());
+
         app.init_resource::<ConsoleConfiguration>()
             .init_resource::<ConsoleState>()
             .init_resource::<ConsoleOpen>()
@@ -101,13 +103,5 @@ impl Plugin for ConsolePlugin {
                     ConsoleSet::PostCommands.after(ConsoleSet::Commands),
                 ),
             );
-
-        // Don't initialize an egui plugin if one already exists.
-        // This can happen if another plugin is using egui and was installed before us.
-        if !app.is_plugin_added::<EguiPlugin>() {
-            app.add_plugins(EguiPlugin {
-                ..Default::default()
-            });
-        }
     }
 }
