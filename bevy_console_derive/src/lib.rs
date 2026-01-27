@@ -27,15 +27,15 @@ fn get_command_name(input: &DeriveInput) -> syn::LitStr {
         .attrs
         .iter()
         .find_map(|attr| {
-            if attr.path.is_ident("command") {
-                if let Ok(syn::Meta::List(list)) = attr.parse_meta() {
-                    return list.nested.iter().find_map(|meta| {
-                        if let syn::NestedMeta::Meta(syn::Meta::NameValue(nv)) = meta {
-                            Some(nv.lit.clone())
-                        } else {
-                            None
+            if attr.path().is_ident("command") {
+                if let syn::Meta::List(meta_list) = &attr.meta {
+                    if let Ok(nv) = syn::parse2::<syn::MetaNameValue>(meta_list.tokens.clone()) {
+                        if nv.path.is_ident("name") {
+                            if let syn::Expr::Lit(expr_lit) = nv.value {
+                                return Some(expr_lit.lit);
+                            }
                         }
-                    });
+                    }
                 }
             }
             None
